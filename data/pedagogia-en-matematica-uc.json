@@ -146,7 +146,7 @@
     },
     "pm4-3": {
       "id": "pm4-3",
-      "code": "EYP1610",
+      "code": "EYP1016",
       "name": "Introducción a la Estadística",
       "credits": 15,
       "type": "normal",
@@ -306,7 +306,7 @@
       "credits": 10,
       "type": "normal",
       "completed": false,
-      "prereqs": ["MAT1124", "EYP1610"]
+      "prereqs": ["MAT1124", "EYP1016"]
     },
     "pm8-2": {
       "id": "pm8-2",
@@ -364,7 +364,7 @@
     },
     "pm9-3": {
       "id": "pm9-3",
-      "code": "OPT",
+      "code": "OPT0001",
       "name": "Electivo de Profundización",
       "credits": 10,
       "type": "general",

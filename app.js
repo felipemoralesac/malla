@@ -132,7 +132,7 @@ const FALLBACK_DATA = {
       "pm4-0": { id: "pm4-0", code: "EDU0160", name: "Desarrollo y Aprendizaje del Adolescente", credits: 10, type: "normal", completed: false, prereqs: [] },
       "pm4-1": { id: "pm4-1", code: "MAT1134", name: "Cálculo III", credits: 15, type: "normal", completed: false, prereqs: ["MAT1124"] },
       "pm4-2": { id: "pm4-2", code: "EDU011M", name: "Práctica 1: Educación Media en Matemática", credits: 5, type: "normal", completed: false, prereqs: ["EDU0160(C)"] },
-      "pm4-3": { id: "pm4-3", code: "EYP1610", name: "Introducción a la Estadística", credits: 15, type: "normal", completed: false, prereqs: ["MAT1114"] },
+      "pm4-3": { id: "pm4-3", code: "EYP1016", name: "Introducción a la Estadística", credits: 15, type: "normal", completed: false, prereqs: ["MAT1114"] },
       "pm4-4": { id: "pm4-4", code: "OFG1", name: "Electivo de Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
       "pm5-0": { id: "pm5-0", code: "MAT2507", name: "Introducción al Análisis", credits: 10, type: "normal", completed: false, prereqs: ["MAT1134"] },
       "pm5-1": { id: "pm5-1", code: "MAT2227", name: "Álgebra I", credits: 10, type: "normal", completed: false, prereqs: ["MAT1219"] },
@@ -149,14 +149,14 @@ const FALLBACK_DATA = {
       "pm7-2": { id: "pm7-2", code: "EDU0301", name: "Didáctica de la Geometría y de la Estadística", credits: 10, type: "normal", completed: false, prereqs: ["EDU0300"] },
       "pm7-3": { id: "pm7-3", code: "EDU013M", name: "Práctica 3: Educación Media en Matemática", credits: 15, type: "normal", completed: false, prereqs: ["EDU012M", "EDU0301(C)"], requiredYear: 2 },
       "pm8-0": { id: "pm8-0", code: "ECM409M", name: "Seminario de Investigación Aplicada a la Enseñanza/Aprendizaje de la Matemática", credits: 10, type: "normal", completed: false, prereqs: ["EDU013M", "EDU0301"] },
-      "pm8-1": { id: "pm8-1", code: "ECM111M", name: "Estadística y Probabilidad", credits: 10, type: "normal", completed: false, prereqs: ["MAT1124", "EYP1610"] },
+      "pm8-1": { id: "pm8-1", code: "ECM111M", name: "Estadística y Probabilidad", credits: 10, type: "normal", completed: false, prereqs: ["MAT1124", "EYP1016"] },
       "pm8-2": { id: "pm8-2", code: "EDU0161", name: "Gestión de Aulas Heterogéneas", credits: 10, type: "normal", completed: false, prereqs: [] },
       "pm8-3": { id: "pm8-3", code: "OFG5", name: "Electivo de Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
       "pm8-4": { id: "pm8-4", code: "OFG6", name: "Electivo de Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
       "pm9-0": { id: "pm9-0", code: "ECM201M", name: "Pensamiento Computacional", credits: 10, type: "normal", completed: false, prereqs: [] },
       "pm9-1": { id: "pm9-1", code: "EDU0302", name: "Didáctica de la Geometría 3D, Análisis y Estadística Inferencial", credits: 10, type: "normal", completed: false, prereqs: ["EDU0301", "EDU014M(C)"] },
       "pm9-2": { id: "pm9-2", code: "EDU014M", name: "Práctica Profesional 1: Educación Media en Matemática", credits: 20, type: "normal", completed: false, prereqs: ["EDU013M", "EDU0302(C)"] },
-      "pm9-3": { id: "pm9-3", code: "OPT", name: "Electivo de Profundización", credits: 10, type: "general", completed: false, prereqs: [] },
+      "pm9-3": { id: "pm9-3", code: "OPT0001", name: "Electivo de Profundización", credits: 10, type: "general", completed: false, prereqs: [] },
       "pm10-0": { id: "pm10-0", code: "MAT2006", name: "Historia de la Matemática", credits: 10, type: "normal", completed: false, prereqs: ["MAT2507", "MAT2237"] },
       "pm10-1": { id: "pm10-1", code: "ECM202M", name: "Modelación Matemática", credits: 10, type: "normal", completed: false, prereqs: ["MAT2507"] },
       "pm10-2": { id: "pm10-2", code: "EDU015M", name: "Práctica Profesional 2: Educación Media en Matemática", credits: 20, type: "normal", completed: false, prereqs: ["EDU014M"] },
@@ -2062,6 +2062,15 @@ function migrateSavedData(careerId, saved) {
   }
   if (data.courses["pm8-0"] && (!data.courses["pm8-0"].prereqs || data.courses["pm8-0"].prereqs.length === 0)) {
     data.courses["pm8-0"].prereqs = ["EDU013M", "EDU0301"];
+  }
+  if (data.courses["pm4-3"] && data.courses["pm4-3"].code === "EYP1610") {
+    data.courses["pm4-3"].code = "EYP1016";
+  }
+  if (data.courses["pm8-1"] && Array.isArray(data.courses["pm8-1"].prereqs)) {
+    data.courses["pm8-1"].prereqs = data.courses["pm8-1"].prereqs.map((p) => (p === "EYP1610" ? "EYP1016" : p));
+  }
+  if (data.courses["pm9-3"] && data.courses["pm9-3"].code === "OPT") {
+    data.courses["pm9-3"].code = "OPT0001";
   }
 
   return data;
