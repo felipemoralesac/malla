@@ -2,90 +2,263 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Malla interactiva</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Menú inicial de selección de carrera -->
+  <div id="careerLauncher" class="launcher-overlay" role="dialog" aria-modal="true" aria-labelledby="launcherTitle">
+    <div class="launcher-card">
+      <div class="launcher-header">
+        <div class="brand">
+          <div class="dot"></div>
+          <div>
+            <p class="eyebrow">Malla interactiva</p>
+            <h2 id="launcherTitle">Escoge tu carrera</h2>
+          </div>
+        </div>
+        <button id="closeLauncher" class="icon-btn hidden" type="button" title="Cerrar" aria-label="Cerrar menú">✕</button>
+      </div>
+      <p class="launcher-subtitle">Selecciona la malla que deseas planificar. Tu avance se guarda automáticamente en este dispositivo.</p>
+
+      <div id="careerCards" class="career-grid"></div>
+
+      <div class="launcher-mode-bar">
+        <span class="launcher-mode-label">Modo de visualización</span>
+        <div class="mode-switch" role="group" aria-label="Modo de visualización">
+          <button id="launcherModeDesktop" class="mode-opt" type="button">Escritorio (5 columnas)</button>
+          <button id="launcherModeMobile" class="mode-opt" type="button">Móvil (3 columnas)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sugerencia de orientación vertical en celular horizontal -->
+  <div id="portraitHint" class="portrait-hint hidden" role="status">
+    <span>📱 Sugerencia: usa tu celular en posición <strong>vertical</strong> para ver y mover los ramos con mayor comodidad.</span>
+    <button id="dismissPortraitHint" class="icon-btn" type="button" aria-label="Cerrar sugerencia">✕</button>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <div class="dot"></div>
       <div>
         <p class="eyebrow">Malla interactiva</p>
-        <h1>Planifica tus semestres</h1>
+        <h1 id="careerHeading">Planifica tus semestres</h1>
       </div>
     </div>
     <div class="selectors">
-      <label>
-        Carrera
-        <select id="careerSelect"></select>
+      <button id="openCareerMenu" class="ghost" type="button">Carreras</button>
+      <label class="career-select-wrap">
+        <span>Carrera</span>
+        <select id="careerSelect" aria-label="Seleccionar carrera"></select>
       </label>
       <label>
-        Tema
-        <select id="themeSelect">
+        <span>Tema</span>
+        <select id="themeSelect" aria-label="Seleccionar tema">
           <option value="mint" selected>Menta suave</option>
           <option value="sunset">Atardecer</option>
           <option value="rose">Rosa tenue</option>
           <option value="lavender">Lavanda</option>
           <option value="sky">Cielo suave</option>
           <option value="sage">Salvia</option>
-          <option value="melon">Melon</option>
+          <option value="melon">Melón</option>
           <option value="space">Espacio pastel</option>
           <option value="midnight">Oscuro</option>
           <option value="shiba">Shiba pastel</option>
         </select>
       </label>
-      <button id="resetCareer" class="ghost">Reiniciar carrera</button>
+      <button id="toggleLineMode" class="ghost mode-toggle-btn" type="button" aria-pressed="true" title="Mantén presionado un ramo para ver líneas hacia sus requisitos">Modo línea</button>
+      <button id="toggleMobileMode" class="ghost mode-toggle-btn" type="button" aria-pressed="false">Modo móvil</button>
+      <button id="openHelpBtn" class="ghost" type="button" title="Guía y ayuda de gestos" aria-label="Información y ayuda">? Ayuda</button>
+      <button id="resetCareer" class="ghost" type="button">Reiniciar</button>
     </div>
   </header>
 
-  <section class="controls">
-    <div class="block">
-      <p class="label">Estado</p>
+  <!-- Panel superior: Estado, Nuevo ramo y Vista (al bajar pasa al dock inferior) -->
+  <section id="topControls" class="controls">
+    <div class="block stats-block">
+      <div class="block-head">
+        <p class="label">Estado</p>
+        <button id="toggleToolsBtn" class="ghost compact-btn mobile-only" type="button" aria-expanded="false">Herramientas ▾</button>
+      </div>
       <div class="stats">
         <div id="statCredits" class="chip"></div>
         <div id="statDone" class="chip"></div>
         <div id="statPending" class="chip"></div>
         <div id="statSemProgress" class="chip"></div>
-        <div id="statPeriodProgress" class="chip clickable"></div>
+        <button id="statPeriodProgress" class="chip clickable" type="button"></button>
       </div>
     </div>
-    <div class="block adders">
-      <div>
-        <p class="label">Nuevo ramo</p>
-        <form id="courseForm" class="inline-form">
-          <input name="code" placeholder="Sigla" required />
-          <input name="name" placeholder="Nombre" required />
-          <input name="credits" type="number" min="0" max="40" placeholder="Créditos" required />
-          <input name="prereqs" placeholder="Prerrequisitos (siglas, coma)" />
-          <select name="type">
-            <option value="normal">Normal</option>
-            <option value="general">General</option>
-          </select>
-          <select name="semester" id="semesterSelect"></select>
-          <button type="submit">Agregar</button>
-        </form>
+
+    <div id="topToolsSlot" class="tools-drawer">
+      <div id="courseBlock" class="block adders">
+        <div>
+          <p class="label">Nuevo ramo</p>
+          <form id="courseForm" class="inline-form">
+            <input name="code" placeholder="Sigla" required />
+            <input name="name" placeholder="Nombre" required />
+            <input name="credits" type="number" min="0" max="40" placeholder="Créditos" required />
+            <input name="prereqs" placeholder="Prerrequisitos (coma, ej. MAT1104, EDU0160(C))" />
+            <select name="type" aria-label="Tipo de ramo">
+              <option value="normal">Normal</option>
+              <option value="general">General / OFG</option>
+            </select>
+            <select name="semester" id="semesterSelect" aria-label="Semestre destino"></select>
+            <button type="submit">Agregar</button>
+            <button id="cancelEdit" class="ghost hidden" type="button">Cancelar</button>
+          </form>
+        </div>
+        <div class="actions">
+          <button id="addSemester" type="button">+ Semestre</button>
+          <button id="removeSemester" class="ghost" type="button">- Semestre</button>
+        </div>
       </div>
-      <div class="actions">
-        <button id="addSemester">+ Semestre</button>
-        <button id="removeSemester" class="ghost">- Semestre</button>
-      </div>
-    </div>
-    <div class="block">
-      <p class="label">Vista</p>
-      <div class="actions">
-        <button id="zoomOut" class="ghost">-</button>
-        <button id="zoomReset">Original</button>
-        <button id="zoomIn" class="ghost">+</button>
+
+      <div id="viewBlock" class="block zoom-block">
+        <p class="label">Vista</p>
+        <div class="actions">
+          <button id="zoomOut" class="ghost" type="button" aria-label="Alejar">-</button>
+          <button id="zoomReset" type="button">Original</button>
+          <button id="zoomIn" class="ghost" type="button" aria-label="Acercar">+</button>
+          <div class="cols-stepper" aria-label="Columnas de semestres">
+            <button id="deskColsMinus" class="ghost compact-btn" type="button" title="Menos columnas">−</button>
+            <span id="deskColsLabel" class="cols-count">5 col</span>
+            <button id="deskColsPlus" class="ghost compact-btn" type="button" title="Más columnas">+</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Leyenda visual sutil -->
+  <div class="legend-strip" aria-label="Guía visual">
+    <span class="legend-item"><i class="swatch swatch-open"></i> Habilitado</span>
+    <span class="legend-item"><i class="swatch swatch-done"></i> Aprobado</span>
+    <span class="legend-item"><i class="swatch swatch-locked"></i> Bloqueado</span>
+    <span class="legend-item"><i class="swatch swatch-coreq"></i> Correquisitos juntos</span>
+    <span class="legend-item legend-tip">Mantén presionado un ramo para ver líneas de requisitos</span>
+  </div>
+
+  <div id="controlsSentinel" class="controls-sentinel" aria-hidden="true"></div>
+
+  <!-- Barra de navegación rápida de semestres en modo móvil -->
+  <nav id="mobileSemNav" class="mobile-sem-nav hidden" aria-label="Semestres">
+    <div class="mobile-nav-top">
+      <div class="mobile-hint">Mover: <strong>◎</strong> abajo o arrastra <strong>⋮⋮</strong> · Mantén = líneas</div>
+      <div class="mobile-nav-controls">
+        <div class="cols-stepper" aria-label="Columnas en móvil">
+          <button id="mobileColsMinus" class="cols-step-btn" type="button" aria-label="Menos columnas">−</button>
+          <span id="mobileColsLabel" class="cols-count">3 col</span>
+          <button id="mobileColsPlus" class="cols-step-btn" type="button" aria-label="Más columnas">+</button>
+        </div>
+        <button id="mobileHelpBtn" class="icon-btn help-pill-btn" type="button" title="Ver guía" aria-label="Abrir guía">?</button>
+      </div>
+    </div>
+    <div id="mobileSemPills" class="mobile-sem-pills"></div>
+  </nav>
+
   <main id="board"></main>
 
-  <div id="toast" class="toast hidden">
+  <!-- Barra flotante inferior cuando el usuario baja en la página -->
+  <div id="bottomDockWrap" class="bottom-dock-wrap hidden" aria-label="Herramientas rápidas">
+    <div id="bottomDrawer" class="bottom-drawer hidden">
+      <div class="bottom-drawer-head">
+        <span class="eyebrow">Herramientas de malla</span>
+        <button id="closeBottomDrawer" class="icon-btn" type="button" aria-label="Cerrar panel">✕</button>
+      </div>
+      <div id="bottomToolsSlot" class="bottom-tools-slot"></div>
+    </div>
+
+    <div id="bottomDock" class="bottom-dock">
+      <span id="dockStatsChip" class="dock-stat"></span>
+      <button id="dockToggleForm" class="dock-btn primary" type="button">+ Nuevo ramo</button>
+      <div class="dock-zoom-group" aria-label="Controles de vista">
+        <button id="dockZoomOut" class="dock-btn ghost" type="button" title="Alejar">-</button>
+        <button id="dockZoomReset" class="dock-btn ghost" type="button" title="Vista original">100%</button>
+        <button id="dockZoomIn" class="dock-btn ghost" type="button" title="Acercar">+</button>
+      </div>
+      <button id="dockAddSem" class="dock-btn ghost" type="button" title="Agregar semestre">+ Sem</button>
+      <button id="dockRemoveSem" class="dock-btn ghost" type="button" title="Eliminar semestre">- Sem</button>
+      <button id="dockScrollTop" class="dock-btn ghost" type="button" title="Volver arriba">↑</button>
+    </div>
+  </div>
+
+  <!-- Capa SVG para Modo Línea en PC -->
+  <svg id="lineOverlay" class="line-overlay hidden" aria-hidden="true"></svg>
+  <div id="lineHud" class="line-hud hidden" role="status" aria-live="polite"></div>
+
+  <!-- Ruleta circular expansiva de requisitos (Modo Línea en celular) -->
+  <div id="lineRouletteOverlay" class="roulette-overlay hidden" aria-hidden="true">
+    <div id="lineRoulette" class="line-roulette">
+      <svg id="rouletteSvg" class="roulette-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
+      <div id="rouletteSatellites" class="roulette-satellites"></div>
+      <div id="rouletteCenter" class="roulette-center">
+        <span id="rouletteCode" class="rc-code"></span>
+        <span id="rouletteName" class="rc-name"></span>
+        <span id="rouletteMeta" class="rc-meta"></span>
+      </div>
+    </div>
+    <p id="rouletteCaption" class="roulette-caption"></p>
+  </div>
+
+  <!-- Guía sencilla (tutorial inicial móvil y ventana de recordatorio) -->
+  <div id="helpModal" class="launcher-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="launcher-card help-card">
+      <div class="launcher-header">
+        <h2 id="helpModalTitle">Cómo usar la malla</h2>
+        <button id="closeHelpModal" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>Mover ramos:</strong> tienes dos opciones — usar la <strong>rueda ◎</strong> en la parte de abajo a la derecha del ramo (tócala o mantenla apretada y desliza al semestre), o mantener pulsados los <strong>6 puntos (⋮⋮)</strong> a la izquierda para arrastrarlo.</li>
+        <li><strong>Aprobar un ramo:</strong> dale un toque rápido para marcarlo o desmarcarlo.</li>
+        <li><strong>Ver requisitos:</strong> mantén apretado un ramo y se abrirá una ruleta con los ramos que necesita.</li>
+        <li><strong>Correquisitos (🔗):</strong> si los dejas en el mismo semestre, cambian de color juntos.</li>
+        <li><strong>Columnas (− / +):</strong> arriba puedes subir o bajar cuántas columnas ver a la vez.</li>
+        <li><strong>Barra inferior:</strong> al bajar en la página, los botones para agregar ramos o semestres aparecen abajo.</li>
+      </ul>
+      <p class="help-note">Puedes abrir esta ventana cuando quieras tocando <strong>?</strong>.</p>
+      <div class="help-footer">
+        <button id="helpModalOk" type="button">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rueda Radial para mover ramos entre semestres con un solo pulgar -->
+  <div id="radialWheelOverlay" class="wheel-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wheelCourseCode">
+    <div class="wheel-stage">
+      <div id="radialWheel" class="radial-wheel">
+        <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <div id="wheelNodes" class="wheel-nodes"></div>
+        <button id="wheelCenter" class="wheel-center" type="button" aria-label="Cancelar movimiento">
+          <span id="wheelCourseCode" class="wheel-code"></span>
+          <span id="wheelCourseName" class="wheel-name"></span>
+          <span id="wheelTargetInfo" class="wheel-target-info"></span>
+        </button>
+      </div>
+      <p id="wheelHint" class="wheel-hint">Desliza hacia un semestre y suelta, o toca el destino · Toca el centro para cancelar</p>
+    </div>
+  </div>
+
+  <!-- Selector rápido para mover ramo de semestre -->
+  <div id="moveSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="moveSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">Mover ramo</p>
+          <h3 id="moveSheetTitle"></h3>
+        </div>
+        <button id="closeMoveSheet" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="moveSheetSubtitle" class="sheet-subtitle"></p>
+      <div id="moveSheetList" class="sheet-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
     <span id="toastMsg"></span>
-    <button id="toastOk">OK</button>
+    <button id="toastOk" type="button">OK</button>
   </div>
 
   <script src="app.js"></script>
