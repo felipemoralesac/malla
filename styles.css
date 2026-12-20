@@ -370,6 +370,40 @@ body.dock-visible .controls {
   background: color-mix(in srgb, var(--card) 75%, var(--surface) 25%);
 }
 
+.semester.semester-completed {
+  border-color: color-mix(in srgb, var(--line-prereq) 50%, var(--border));
+}
+
+.semester-courses {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  flex: 1 1 auto;
+}
+
+.semester-done-stamp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: hidden;
+}
+
+.semester-done-stamp svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.semester-done-stamp text {
+  fill: rgba(0, 0, 0, 0.78);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: inherit;
+}
+
 .semester-header {
   display: flex;
   justify-content: space-between;
@@ -485,6 +519,10 @@ body.dock-visible .controls {
   transform: scale(0.98);
 }
 
+.course-card.menu-open {
+  z-index: 30;
+}
+
 .course-card .drag-handle {
   display: none;
   align-items: center;
@@ -499,6 +537,11 @@ body.dock-visible .controls {
   touch-action: none;
   cursor: grab;
   flex-shrink: 0;
+}
+
+body.touch-dragging-active {
+  overflow: hidden;
+  touch-action: none;
 }
 
 .course-card .code {
@@ -596,18 +639,28 @@ body.dock-visible .controls {
 
 .course-card.done {
   background: color-mix(in srgb, var(--card) 48%, var(--surface) 52%);
-  opacity: 0.82;
+  opacity: 0.84;
+}
+
+.course-card.done .code::before {
+  content: "✓ ";
+  color: var(--line-prereq);
+  font-weight: 800;
 }
 
 .course-card.done::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 10%;
-  width: 74%;
+  inset: 5px;
   border-radius: 8px;
-  border-top: 2px solid color-mix(in srgb, var(--text) 34%, transparent);
-  transform: rotate(-10deg);
+  background: linear-gradient(
+    to top left,
+    transparent calc(50% - 1.4px),
+    color-mix(in srgb, var(--line-prereq) 65%, var(--text) 35%) calc(50% - 0.5px),
+    color-mix(in srgb, var(--line-prereq) 65%, var(--text) 35%) calc(50% + 0.5px),
+    transparent calc(50% + 1.4px)
+  );
+  opacity: 0.52;
   pointer-events: none;
 }
 
@@ -623,6 +676,10 @@ body.dock-visible .controls {
 
 .course-card.general {
   border-left: 4px solid var(--accent);
+}
+
+.course-card.deportivo {
+  border-left: 4px dashed var(--line-prereq);
 }
 
 .course-actions {
@@ -658,9 +715,14 @@ body.dock-visible .controls {
   border-radius: 12px;
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.16);
   display: grid;
-  min-width: 152px;
+  min-width: 156px;
   overflow: hidden;
-  z-index: 15;
+  z-index: 35;
+}
+
+.course-menu.align-left {
+  left: 0;
+  right: auto;
 }
 
 .course-menu .menu-item {
@@ -1479,7 +1541,6 @@ body.mobile-mode .course-card .move-quick-btn {
   padding: 2px 6px;
   font-size: 10px;
   border-radius: 7px;
-  touch-action: none;
 }
 
 /* Adaptive sizing for 1, 2, or 4 mobile columns */
@@ -2275,7 +2336,18 @@ body[data-theme="midnight"] .course-card.done {
 }
 
 body[data-theme="midnight"] .course-card.done::after {
-  border-top-color: rgba(248, 250, 252, 0.42);
+  background: linear-gradient(
+    to top left,
+    transparent calc(50% - 1.4px),
+    rgba(56, 189, 248, 0.72) calc(50% - 0.5px),
+    rgba(56, 189, 248, 0.72) calc(50% + 0.5px),
+    transparent calc(50% + 1.4px)
+  );
+  opacity: 0.6;
+}
+
+body[data-theme="midnight"] .semester-done-stamp text {
+  fill: rgba(255, 255, 255, 0.86);
 }
 
 body[data-theme="midnight"] .course-card .credits {

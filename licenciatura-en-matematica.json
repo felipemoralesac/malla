@@ -4,7 +4,7 @@
       "id": "c-0-0",
       "code": "MAT1104",
       "name": "Introducción al Cálculo",
-      "credits": 15,
+      "credits": 12,
       "type": "normal",
       "completed": false,
       "prereqs": []
@@ -13,7 +13,7 @@
       "id": "c-0-1",
       "code": "MAT1304",
       "name": "Introducción a la Geometría",
-      "credits": 15,
+      "credits": 12,
       "type": "normal",
       "completed": false,
       "prereqs": []
@@ -22,7 +22,7 @@
       "id": "c-0-2",
       "code": "MAT1204",
       "name": "Introducción al Álgebra",
-      "credits": 15,
+      "credits": 12,
       "type": "normal",
       "completed": false,
       "prereqs": []

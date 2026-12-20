@@ -68,9 +68,9 @@ const THEMES = {
 const FALLBACK_DATA = {
   "lic-mat": {
     courses: {
-      "c-0-0": { id: "c-0-0", code: "MAT1104", name: "Introducción al Cálculo", credits: 15, type: "normal", completed: false, prereqs: [] },
-      "c-0-1": { id: "c-0-1", code: "MAT1304", name: "Introducción a la Geometría", credits: 15, type: "normal", completed: false, prereqs: [] },
-      "c-0-2": { id: "c-0-2", code: "MAT1204", name: "Introducción al Álgebra", credits: 15, type: "normal", completed: false, prereqs: [] },
+      "c-0-0": { id: "c-0-0", code: "MAT1104", name: "Introducción al Cálculo", credits: 12, type: "normal", completed: false, prereqs: [] },
+      "c-0-1": { id: "c-0-1", code: "MAT1304", name: "Introducción a la Geometría", credits: 12, type: "normal", completed: false, prereqs: [] },
+      "c-0-2": { id: "c-0-2", code: "MAT1204", name: "Introducción al Álgebra", credits: 12, type: "normal", completed: false, prereqs: [] },
       "c-0-3": { id: "c-0-3", code: "MAT0004", name: "Taller de Matemáticas", credits: 14, type: "normal", completed: false, prereqs: [] },
       "c-1-0": { id: "c-1-0", code: "MAT1114", name: "Cálculo I", credits: 15, type: "normal", completed: false, prereqs: ["MAT1104"] },
       "c-1-1": { id: "c-1-1", code: "MAT1214", name: "Introducción al Álgebra Lineal", credits: 15, type: "normal", completed: false, prereqs: ["MAT1204", "MAT1304"] },
@@ -678,6 +678,7 @@ function attachGlobalEvents() {
 
   window.addEventListener("resize", () => {
     checkPortraitHint();
+    updateSemesterStampAngles();
     if (activeLineCourseId) drawDependencyLines(activeLineCourseId, false);
   }, { passive: true });
 
@@ -734,6 +735,8 @@ function attachBoardDelegation() {
         if (state.mobileMode) openRadialWheel(courseId);
         else openMoveSheet(courseId);
       }
+      else if (action === "split-ofg") splitOfgToDeportivos(courseId);
+      else if (action === "merge-ofg") handleMergeDeportivoAction(courseId);
       else if (action === "edit") startEditingCourse(courseId, semId);
       else if (action === "delete") deleteCourse(courseId);
       return;
@@ -743,9 +746,17 @@ function attachBoardDelegation() {
     if (menuToggle) {
       e.stopPropagation();
       const menu = menuToggle.nextElementSibling;
+      const card = menuToggle.closest(".course-card");
       const wasHidden = menu.classList.contains("hidden");
       closeAllCourseMenus();
-      if (wasHidden) menu.classList.remove("hidden");
+      if (wasHidden) {
+        menu.classList.remove("hidden", "align-left");
+        if (card) card.classList.add("menu-open");
+        const rect = menu.getBoundingClientRect();
+        if (rect.left < 8) {
+          menu.classList.add("align-left");
+        }
+      }
       return;
     }
 
@@ -753,7 +764,7 @@ function attachBoardDelegation() {
     if (quickMoveBtn) {
       e.stopPropagation();
       const card = quickMoveBtn.closest(".course-card");
-      if (card && !wheelState) openRadialWheel(card.dataset.courseId);
+      if (card) openRadialWheel(card.dataset.courseId);
       return;
     }
 
@@ -850,19 +861,13 @@ function attachBoardDelegation() {
     }
   });
 
-  // Pointerdown: routes to Radial Wheel (on ◎ button), Touch Drag (on ⋮⋮), OR Press-and-Hold Line Mode (on card)
+  // Pointerdown: routes to Touch Drag (on ⋮⋮) OR Press-and-Hold Line Mode (on card)
+  // Note: ◎ wheel button opens ONLY on intentional click/tap so scrolling never accidentally moves a course!
   els.board.addEventListener("pointerdown", (e) => {
     if (state.deleteMode) return;
     if (e.button !== undefined && e.button !== 0) return;
 
-    const wheelBtn = e.target.closest(".move-quick-btn");
-    if (wheelBtn) {
-      const card = wheelBtn.closest(".course-card");
-      if (card) {
-        e.preventDefault();
-        e.stopPropagation();
-        openRadialWheel(card.dataset.courseId, e);
-      }
+    if (e.target.closest(".move-quick-btn")) {
       return;
     }
 
@@ -1260,7 +1265,6 @@ function drawDependencyLines(courseId, animate = false) {
   els.lineOverlay.appendChild(defs);
 
   const srcRect = sourceEl.getBoundingClientRect();
-  let drawnYearLines = 0;
 
   connections.forEach(({ targetId, kind }) => {
     const targetEl = els.board.querySelector(`.course-card[data-course-id="${CSS.escape(targetId)}"]`);
@@ -1268,21 +1272,17 @@ function drawDependencyLines(courseId, animate = false) {
 
     targetEl.classList.add("line-target", `line-target-${kind}`);
 
-    // Keep visual lines tidy if a practice has many pending year courses
-    if (kind === "year") {
-      if (drawnYearLines >= 6) return;
-      drawnYearLines += 1;
-    }
-
     const dstRect = targetEl.getBoundingClientRect();
     const { x1, y1, x2, y2 } = computeAnchorPoints(srcRect, dstRect);
 
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const curveOffset = Math.min(90, Math.max(36, Math.hypot(dx, dy) * 0.24));
-    const cx1 = Math.abs(dx) > Math.abs(dy) ? x1 + Math.sign(dx) * curveOffset : x1 + (dx >= 0 ? 28 : -28);
+    const dist = Math.hypot(dx, dy);
+    const curveOffset = Math.min(90, Math.max(8, dist * 0.25));
+    const sideCurve = dist < 40 ? 0 : (dx >= 0 ? 24 : -24);
+    const cx1 = Math.abs(dx) > Math.abs(dy) ? x1 + Math.sign(dx) * curveOffset : x1 + sideCurve;
     const cy1 = Math.abs(dx) > Math.abs(dy) ? y1 : y1 + Math.sign(dy) * curveOffset;
-    const cx2 = Math.abs(dx) > Math.abs(dy) ? x2 - Math.sign(dx) * curveOffset : x2 - (dx >= 0 ? 28 : -28);
+    const cx2 = Math.abs(dx) > Math.abs(dy) ? x2 - Math.sign(dx) * curveOffset : x2 - sideCurve;
     const cy2 = Math.abs(dx) > Math.abs(dy) ? y2 : y2 - Math.sign(dy) * curveOffset;
 
     const path = document.createElementNS(ns, "path");
@@ -1353,7 +1353,7 @@ function computeAnchorPoints(src, dst) {
     : { x1: srcCx, y1: src.bottom, x2: dstCx, y2: dst.top };
 }
 
-/* ==================== TOUCH POINTER DRAG & DROP (VERTICAL MOBILE) ==================== */
+/* ==================== TOUCH POINTER DRAG & DROP (6 DOTS ⋮⋮) ==================== */
 function handleTouchDragStart(e) {
   if (state.deleteMode) return;
   const handle = e.target.closest(".drag-handle");
@@ -1362,9 +1362,16 @@ function handleTouchDragStart(e) {
   if (!card) return;
 
   e.preventDefault();
+  e.stopPropagation();
   cancelLineHoldTimer();
   deactivateLineMode();
   closeAllCourseMenus();
+
+  if (typeof navigator.vibrate === "function") {
+    try { navigator.vibrate(12); } catch { /* ignore */ }
+  }
+
+  document.body.classList.add("touch-dragging-active");
 
   const rect = card.getBoundingClientRect();
   const ghost = card.cloneNode(true);
@@ -1460,6 +1467,7 @@ function cleanupTouchDrag() {
   if (touchDrag.autoScrollRaf) cancelAnimationFrame(touchDrag.autoScrollRaf);
   touchDrag.ghost.remove();
   touchDrag.card.classList.remove("dragging-source");
+  document.body.classList.remove("touch-dragging-active");
   document.querySelectorAll(".drag-target").forEach((el) => el.classList.remove("drag-target"));
   window.removeEventListener("pointermove", handleTouchDragMove);
   window.removeEventListener("pointerup", handleTouchDragEnd);
@@ -1595,6 +1603,7 @@ function applyMobileCols(cols, savePref = true) {
   els.mobileColsMinus.disabled = clamped <= 1;
   els.mobileColsPlus.disabled = clamped >= 4;
   if (savePref) safeSetItem(STORAGE_KEYS.mobileCols, String(clamped));
+  requestAnimationFrame(updateSemesterStampAngles);
 }
 
 function applyDesktopCols(cols, savePref = true) {
@@ -1605,6 +1614,7 @@ function applyDesktopCols(cols, savePref = true) {
   els.deskColsMinus.disabled = clamped <= 2;
   els.deskColsPlus.disabled = clamped >= 6;
   if (savePref) safeSetItem(STORAGE_KEYS.desktopCols, String(clamped));
+  requestAnimationFrame(updateSemesterStampAngles);
 }
 
 /* ==================== SIMPLE GUIDE / MOBILE TUTORIAL MODAL ==================== */
@@ -1909,6 +1919,113 @@ function closeRadialWheel() {
   els.wheelSvg.innerHTML = "";
 }
 
+/* ==================== OFG <-> DEPORTIVO (5 + 5 CR) SIMPLE SPLIT / MERGE ==================== */
+function isTransformableOfg(course) {
+  if (!course) return false;
+  if (course.isDeportivo || course.ofgGroup) return true;
+  if (course.type !== "general") return false;
+  return /^(OFG|FOGE|FG|DPT)/i.test(String(course.code || "").trim());
+}
+
+function isDeportivoCourse(course) {
+  return Boolean(course && (course.isDeportivo || /^DPT/i.test(String(course.code || "").trim())));
+}
+
+function findDeportivoPartner(courseId) {
+  const course = state.courses[courseId];
+  if (!course) return null;
+  const all = Object.values(state.courses).filter((c) => c.id !== courseId && isDeportivoCourse(c) && c.credits === 5);
+  if (course.ofgGroup) {
+    const exact = all.find((c) => c.ofgGroup === course.ofgGroup);
+    if (exact) return exact;
+  }
+  const mySemId = indexes.semesterIdByCourseId.get(courseId);
+  const sameSem = all.find((c) => indexes.semesterIdByCourseId.get(c.id) === mySemId);
+  return sameSem || all[0] || null;
+}
+
+function handleMergeDeportivoAction(courseId) {
+  const course = state.courses[courseId];
+  if (!course) return;
+  const partner = findDeportivoPartner(courseId);
+  if (partner) {
+    mergeDeportivosToOfg(courseId, partner.id);
+  } else {
+    course.code = course.originalCode || "OFG";
+    course.name = "Electivo de Formación General";
+    course.credits = 10;
+    delete course.isDeportivo;
+    delete course.ofgGroup;
+    render();
+    persist();
+    showToast("Convertido nuevamente en OFG de 10 créditos.");
+  }
+}
+
+function splitOfgToDeportivos(courseId) {
+  const course = state.courses[courseId];
+  const semId = indexes.semesterIdByCourseId.get(courseId);
+  const sem = semId ? indexes.semestersById.get(semId) : null;
+  if (!course || !sem) return;
+
+  const groupId = `grp-${course.id}-${Date.now().toString(36)}`;
+  const origCode = course.code;
+  const halfCredits = Math.max(5, Math.round((course.credits || 10) / 2));
+
+  course.originalCode = origCode;
+  course.code = "DPT";
+  course.name = "Deportivo 1 (OFG)";
+  course.credits = halfCredits;
+  course.type = "general";
+  course.isDeportivo = true;
+  course.ofgGroup = groupId;
+
+  const secondId = `${course.id}-dpt2-${Date.now().toString(36)}`;
+  state.courses[secondId] = {
+    id: secondId,
+    code: "DPT",
+    originalCode: origCode,
+    name: "Deportivo 2 (OFG)",
+    credits: halfCredits,
+    type: "general",
+    isDeportivo: true,
+    ofgGroup: groupId,
+    completed: Boolean(course.completed),
+    prereqs: []
+  };
+
+  const idx = sem.courseIds.indexOf(courseId);
+  sem.courseIds.splice(idx + 1, 0, secondId);
+
+  render();
+  persist();
+  showToast("OFG dividido en 2 Deportivos de 5 cr.");
+}
+
+function mergeDeportivosToOfg(courseId, partnerId) {
+  const course = state.courses[courseId];
+  const partner = state.courses[partnerId];
+  if (!course || !partner) return;
+
+  const partnerSemId = indexes.semesterIdByCourseId.get(partnerId);
+  const partnerSem = partnerSemId ? indexes.semestersById.get(partnerSemId) : null;
+  if (partnerSem) {
+    partnerSem.courseIds = partnerSem.courseIds.filter((id) => id !== partnerId);
+  }
+  delete state.courses[partnerId];
+
+  course.code = course.originalCode || partner.originalCode || "OFG";
+  course.name = "Electivo de Formación General";
+  course.credits = (course.credits || 5) + (partner.credits || 5);
+  course.completed = Boolean(course.completed && partner.completed);
+  delete course.isDeportivo;
+  delete course.ofgGroup;
+
+  render();
+  persist();
+  showToast("2 Deportivos unidos en 1 OFG de 10 cr.");
+}
+
 /* ==================== MOVE COURSE BOTTOM SHEET ==================== */
 function openMoveSheet(courseId) {
   const course = state.courses[courseId];
@@ -2003,7 +2120,21 @@ async function loadCareer(careerId, reset = false) {
 
 function migrateSavedData(careerId, saved) {
   const data = cloneData(saved);
-  if (careerId !== "ped-mat-uc" || !data?.courses || !Array.isArray(data.semesters)) {
+  if (!data?.courses || !Array.isArray(data.semesters)) {
+    return data;
+  }
+
+  if (careerId === "lic-mat") {
+    ["c-0-0", "c-0-1", "c-0-2"].forEach((id) => {
+      const c = data.courses[id];
+      if (c && ["MAT1104", "MAT1304", "MAT1204"].includes(c.code) && c.credits === 15) {
+        c.credits = 12;
+      }
+    });
+    return data;
+  }
+
+  if (careerId !== "ped-mat-uc") {
     return data;
   }
 
@@ -2243,8 +2374,12 @@ function render() {
 
     const credits = sumCredits(sem.courseIds);
     const yearNum = Math.floor(semPos / 2) + 1;
+    const isSemCompleted =
+      sem.courseIds.length > 0 &&
+      sem.courseIds.every((cid) => Boolean(state.courses[cid]?.completed));
+
     const column = document.createElement("section");
-    column.className = `semester${state.deleteMode ? " delete-mode" : ""}`;
+    column.className = `semester${state.deleteMode ? " delete-mode" : ""}${isSemCompleted ? " semester-completed" : ""}`;
     column.dataset.semesterId = sem.id;
 
     const header = document.createElement("div");
@@ -2269,13 +2404,24 @@ function render() {
     header.append(titleWrap, creditBadge);
     column.appendChild(header);
 
+    const coursesWrap = document.createElement("div");
+    coursesWrap.className = "semester-courses";
+
     sem.courseIds.forEach((courseId) => {
       const course = state.courses[courseId];
       if (course) {
-        column.appendChild(buildCourseCard(course, sem.id, semPos));
+        coursesWrap.appendChild(buildCourseCard(course, sem.id, semPos));
       }
     });
 
+    if (isSemCompleted) {
+      const stamp = document.createElement("div");
+      stamp.className = "semester-done-stamp";
+      stamp.setAttribute("aria-label", `${sem.title} terminado`);
+      coursesWrap.appendChild(stamp);
+    }
+
+    column.appendChild(coursesWrap);
     boardFrag.appendChild(column);
 
     const opt = document.createElement("option");
@@ -2304,6 +2450,42 @@ function render() {
 
   updateStats();
   renderMobileSemPills();
+  requestAnimationFrame(updateSemesterStampAngles);
+}
+
+function updateSemesterStampAngles() {
+  const ns = "http://www.w3.org/2000/svg";
+  els.board.querySelectorAll(".semester-courses").forEach((wrap) => {
+    const stamp = wrap.querySelector(".semester-done-stamp");
+    if (!stamp) return;
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (!w || !h) return;
+
+    const diag = Math.hypot(w, h);
+    const angle = -(Math.atan2(h, w) * 180) / Math.PI;
+    const fontSize = Math.max(14, Math.min(34, diag * 0.085));
+    const targetLen = diag * 0.78;
+
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    const text = document.createElementNS(ns, "text");
+    text.setAttribute("x", (w / 2).toFixed(1));
+    text.setAttribute("y", (h / 2).toFixed(1));
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "central");
+    text.setAttribute("font-size", fontSize.toFixed(1));
+    text.setAttribute("textLength", targetLen.toFixed(1));
+    text.setAttribute("lengthAdjust", "spacing");
+    text.setAttribute("transform", `rotate(${angle.toFixed(1)} ${(w / 2).toFixed(1)} ${(h / 2).toFixed(1)})`);
+    text.textContent = "TERMINADO";
+
+    svg.appendChild(text);
+    stamp.innerHTML = "";
+    stamp.appendChild(svg);
+  });
 }
 
 function buildCourseCard(course, semId, semPos) {
@@ -2312,6 +2494,8 @@ function buildCourseCard(course, semId, semPos) {
   const coreqMeta = indexes.coreqMetaByCourseId.get(course.id);
   const isCoreqPaired = Boolean(coreqMeta && coreqMeta.pairedWith.size > 0);
   const isCoreqSplit = Boolean(coreqMeta && coreqMeta.splitWith.size > 0);
+  const canTransformOfg = isTransformableOfg(course);
+  const isDep = isDeportivoCourse(course);
 
   const card = document.createElement("article");
   card.className = [
@@ -2319,6 +2503,7 @@ function buildCourseCard(course, semId, semPos) {
     course.completed ? "done" : "",
     locked ? "locked" : "",
     course.type || "",
+    isDep ? "deportivo" : "",
     isCoreqPaired ? "coreq-paired" : "",
     isCoreqSplit ? "coreq-split" : ""
   ].filter(Boolean).join(" ");
@@ -2404,6 +2589,17 @@ function buildCourseCard(course, semId, semPos) {
   moveItem.dataset.action = "move";
   moveItem.textContent = "Mover de semestre";
 
+  menu.appendChild(moveItem);
+
+  if (canTransformOfg) {
+    const ofgItem = document.createElement("button");
+    ofgItem.type = "button";
+    ofgItem.className = "menu-item";
+    ofgItem.dataset.action = isDep ? "merge-ofg" : "split-ofg";
+    ofgItem.textContent = isDep ? "Unir en 1 OFG (10 cr)" : "Dividir en 2 (5+5 cr)";
+    menu.appendChild(ofgItem);
+  }
+
   const editItem = document.createElement("button");
   editItem.type = "button";
   editItem.className = "menu-item";
@@ -2416,7 +2612,7 @@ function buildCourseCard(course, semId, semPos) {
   delItem.dataset.action = "delete";
   delItem.textContent = "Eliminar";
 
-  menu.append(moveItem, editItem, delItem);
+  menu.append(editItem, delItem);
   actions.append(menuBtn, menu);
 
   if (reqPreviewEl) {
@@ -2750,6 +2946,7 @@ function lighten(hex, amount) {
 
 function closeAllCourseMenus() {
   els.board.querySelectorAll(".course-menu:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+  els.board.querySelectorAll(".course-card.menu-open").forEach((c) => c.classList.remove("menu-open"));
 }
 
 function showToast(message, onOk = null) {

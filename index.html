@@ -211,7 +211,7 @@
         <button id="closeHelpModal" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <ul class="help-list">
-        <li><strong>Mover ramos:</strong> tienes dos opciones — usar la <strong>rueda ◎</strong> en la parte de abajo a la derecha del ramo (tócala o mantenla apretada y desliza al semestre), o mantener pulsados los <strong>6 puntos (⋮⋮)</strong> a la izquierda para arrastrarlo.</li>
+        <li><strong>Mover ramos:</strong> tienes dos opciones — tocar la <strong>rueda ◎</strong> en la parte de abajo a la derecha del ramo y luego tocar el semestre destino, o mantener pulsados los <strong>6 puntos (⋮⋮)</strong> a la izquierda para arrastrarlo.</li>
         <li><strong>Aprobar un ramo:</strong> dale un toque rápido para marcarlo o desmarcarlo.</li>
         <li><strong>Ver requisitos:</strong> mantén apretado un ramo y se abrirá una ruleta con los ramos que necesita.</li>
         <li><strong>Correquisitos (🔗):</strong> si los dejas en el mismo semestre, cambian de color juntos.</li>
@@ -238,6 +238,21 @@
         </button>
       </div>
       <p id="wheelHint" class="wheel-hint">Desliza hacia un semestre y suelta, o toca el destino · Toca el centro para cancelar</p>
+    </div>
+  </div>
+
+  <!-- Selector rápido para transformar OFG (10 cr <-> 2x Deportivo 5+5 cr) -->
+  <div id="ofgSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ofgSheetTitle">
+    <div class="sheet-panel ofg-sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">Formación General</p>
+          <h3 id="ofgSheetTitle">Configurar OFG</h3>
+        </div>
+        <button id="closeOfgSheet" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="ofgSheetSubtitle" class="sheet-subtitle"></p>
+      <div id="ofgSheetActions" class="ofg-actions"></div>
     </div>
   </div>
 
