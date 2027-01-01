@@ -189,9 +189,6 @@ const FALLBACK_DATA = {
       "fn1-3": { id: "fn1-3", code: "FON101A", name: "Introducción a la Fonoaudiología", credits: 5, type: "normal", completed: false, prereqs: [] },
       "fn1-4": { id: "fn1-4", code: "PSI1101", name: "Procesos Psicológicos Básicos", credits: 10, type: "normal", completed: false, prereqs: [] },
       "fn1-5": { id: "fn1-5", code: "LET011F", name: "Fundamentos Lingüísticos para Fonoaudiología", credits: 5, type: "normal", completed: false, prereqs: [] },
-      "fn1-6": { id: "fn1-6", code: "VRA100C", name: "Español", credits: 0, type: "general", completed: false, prereqs: [] },
-      "fn1-7": { id: "fn1-7", code: "VRA2000", name: "English Test", credits: 0, type: "general", completed: false, prereqs: [] },
-      "fn1-8": { id: "fn1-8", code: "VRA4000", name: "Integridad Académica en la UC", credits: 0, type: "general", completed: false, prereqs: [] },
       "fn2-0": { id: "fn2-0", code: "FIS122F", name: "Física Acústica", credits: 10, type: "normal", completed: false, prereqs: ["MAT1000"] },
       "fn2-1": { id: "fn2-1", code: "BIO135F", name: "Fisiología", credits: 10, type: "normal", completed: false, prereqs: ["BIO141C"] },
       "fn2-2": { id: "fn2-2", code: "MEF105A", name: "Anatomía de Cabeza y Cuello y Neuroanatomía", credits: 10, type: "normal", completed: false, prereqs: ["MEF102A"] },
@@ -215,7 +212,7 @@ const FALLBACK_DATA = {
       "fn5-3": { id: "fn5-3", code: "FON312A", name: "Fonoaudiología en Educación", credits: 10, type: "normal", completed: false, prereqs: ["FON203A"] },
       "fn5-4": { id: "fn5-4", code: "FON315A", name: "Motricidad Orofacial", credits: 10, type: "normal", completed: false, prereqs: ["FON207A", "FON203A"] },
       "fn5-5": { id: "fn5-5", code: "OFG-S5", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
-      "fn6-0": { id: "fn6-0", code: "FON304A", name: "Evaluación de la Comunicación en Niñas, Niños y Adolescentes", credits: 10, type: "normal", completed: false, prereqs: ["VRA100C", "FON314A", "FON312A", "FON315A"] },
+      "fn6-0": { id: "fn6-0", code: "FON304A", name: "Evaluación de la Comunicación en Niñas, Niños y Adolescentes", credits: 10, type: "normal", completed: false, prereqs: ["FON314A", "FON312A", "FON315A"] },
       "fn6-1": { id: "fn6-1", code: "FON305A", name: "Intervención Auditiva", credits: 10, type: "normal", completed: false, prereqs: ["FON301A"] },
       "fn6-2": { id: "fn6-2", code: "FON313A", name: "Evaluación y Diagnóstico Vocal", credits: 10, type: "normal", completed: false, prereqs: ["FON303A", "FON315A"] },
       "fn6-3": { id: "fn6-3", code: "FON311A", name: "Bioética", credits: 5, type: "normal", completed: false, prereqs: [] },
@@ -241,7 +238,7 @@ const FALLBACK_DATA = {
       "fn10-2": { id: "fn10-2", code: "FON507A", name: "Internado Electivo", credits: 15, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" }
     },
     semesters: [
-      { id: "sem-1", title: "Semestre 1", courseIds: ["fn1-0", "fn1-1", "fn1-2", "fn1-3", "fn1-4", "fn1-5", "fn1-6", "fn1-7", "fn1-8"] },
+      { id: "sem-1", title: "Semestre 1", courseIds: ["fn1-0", "fn1-1", "fn1-2", "fn1-3", "fn1-4", "fn1-5"] },
       { id: "sem-2", title: "Semestre 2", courseIds: ["fn2-0", "fn2-1", "fn2-2", "fn2-3", "fn2-4"] },
       { id: "sem-3", title: "Semestre 3", courseIds: ["fn3-0", "fn3-1", "fn3-2", "fn3-3", "fn3-4", "fn3-5"] },
       { id: "sem-4", title: "Semestre 4", courseIds: ["fn4-0", "fn4-1", "fn4-2", "fn4-3", "fn4-4", "fn4-5"] },
@@ -2211,6 +2208,27 @@ function migrateSavedData(careerId, saved) {
       const c = data.courses[id];
       if (c && ["MAT1104", "MAT1304", "MAT1204"].includes(c.code) && c.credits === 15) {
         c.credits = 12;
+      }
+    });
+    return data;
+  }
+
+  if (careerId === "fono-uc") {
+    const removedCodes = new Set(["VRA100C", "VRA2000", "VRA4000"]);
+    const removedIds = new Set(
+      Object.values(data.courses)
+        .filter((c) => c && removedCodes.has(String(c.code || "").trim().toUpperCase()))
+        .map((c) => c.id)
+    );
+    if (removedIds.size > 0) {
+      removedIds.forEach((id) => delete data.courses[id]);
+      data.semesters.forEach((sem) => {
+        sem.courseIds = sem.courseIds.filter((id) => !removedIds.has(id));
+      });
+    }
+    Object.values(data.courses).forEach((c) => {
+      if (Array.isArray(c?.prereqs)) {
+        c.prereqs = c.prereqs.filter((p) => !removedCodes.has(parsePrereq(p).code));
       }
     });
     return data;

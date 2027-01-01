@@ -54,33 +54,6 @@
       "completed": false,
       "prereqs": []
     },
-    "fn1-6": {
-      "id": "fn1-6",
-      "code": "VRA100C",
-      "name": "Español",
-      "credits": 0,
-      "type": "general",
-      "completed": false,
-      "prereqs": []
-    },
-    "fn1-7": {
-      "id": "fn1-7",
-      "code": "VRA2000",
-      "name": "English Test",
-      "credits": 0,
-      "type": "general",
-      "completed": false,
-      "prereqs": []
-    },
-    "fn1-8": {
-      "id": "fn1-8",
-      "code": "VRA4000",
-      "name": "Integridad Académica en la UC",
-      "credits": 0,
-      "type": "general",
-      "completed": false,
-      "prereqs": []
-    },
     "fn2-0": {
       "id": "fn2-0",
       "code": "FIS122F",
@@ -295,7 +268,7 @@
       "credits": 10,
       "type": "normal",
       "completed": false,
-      "prereqs": ["VRA100C", "FON314A", "FON312A", "FON315A"]
+      "prereqs": ["FON314A", "FON312A", "FON315A"]
     },
     "fn6-1": {
       "id": "fn6-1",
@@ -518,7 +491,7 @@
     }
   },
   "semesters": [
-    { "id": "sem-1", "title": "Semestre 1", "courseIds": ["fn1-0", "fn1-1", "fn1-2", "fn1-3", "fn1-4", "fn1-5", "fn1-6", "fn1-7", "fn1-8"] },
+    { "id": "sem-1", "title": "Semestre 1", "courseIds": ["fn1-0", "fn1-1", "fn1-2", "fn1-3", "fn1-4", "fn1-5"] },
     { "id": "sem-2", "title": "Semestre 2", "courseIds": ["fn2-0", "fn2-1", "fn2-2", "fn2-3", "fn2-4"] },
     { "id": "sem-3", "title": "Semestre 3", "courseIds": ["fn3-0", "fn3-1", "fn3-2", "fn3-3", "fn3-4", "fn3-5"] },
     { "id": "sem-4", "title": "Semestre 4", "courseIds": ["fn4-0", "fn4-1", "fn4-2", "fn4-3", "fn4-4", "fn4-5"] },
