@@ -8,6 +8,11 @@ const CAREERS = {
     name: "Pedagogía en Matemática UC",
     shortLabel: "10 semestres",
     file: "data/pedagogia-en-matematica-uc.json"
+  },
+  "fono-uc": {
+    name: "Fonoaudiología UC",
+    shortLabel: "10 semestres",
+    file: "data/fonoaudiologia-uc.json"
   }
 };
 
@@ -173,6 +178,79 @@ const FALLBACK_DATA = {
       { id: "sem-8", title: "Semestre 8", courseIds: ["pm8-0", "pm8-1", "pm8-2", "pm8-3", "pm8-4"] },
       { id: "sem-9", title: "Semestre 9", courseIds: ["pm9-0", "pm9-1", "pm9-2", "pm9-3"] },
       { id: "sem-10", title: "Semestre 10", courseIds: ["pm10-0", "pm10-1", "pm10-2", "pm10-3"] }
+    ],
+    semesterOrder: ["sem-1", "sem-2", "sem-3", "sem-4", "sem-5", "sem-6", "sem-7", "sem-8", "sem-9", "sem-10"]
+  },
+  "fono-uc": {
+    courses: {
+      "fn1-0": { id: "fn1-0", code: "MAT1000", name: "Precálculo", credits: 10, type: "normal", completed: false, prereqs: [] },
+      "fn1-1": { id: "fn1-1", code: "BIO141C", name: "Biología de la Célula", credits: 10, type: "normal", completed: false, prereqs: [] },
+      "fn1-2": { id: "fn1-2", code: "MEF102A", name: "Anatomía General y del Desarrollo", credits: 10, type: "normal", completed: false, prereqs: [] },
+      "fn1-3": { id: "fn1-3", code: "FON101A", name: "Introducción a la Fonoaudiología", credits: 5, type: "normal", completed: false, prereqs: [] },
+      "fn1-4": { id: "fn1-4", code: "PSI1101", name: "Procesos Psicológicos Básicos", credits: 10, type: "normal", completed: false, prereqs: [] },
+      "fn1-5": { id: "fn1-5", code: "LET011F", name: "Fundamentos Lingüísticos para Fonoaudiología", credits: 5, type: "normal", completed: false, prereqs: [] },
+      "fn1-6": { id: "fn1-6", code: "VRA100C", name: "Español", credits: 0, type: "general", completed: false, prereqs: [] },
+      "fn1-7": { id: "fn1-7", code: "VRA2000", name: "English Test", credits: 0, type: "general", completed: false, prereqs: [] },
+      "fn1-8": { id: "fn1-8", code: "VRA4000", name: "Integridad Académica en la UC", credits: 0, type: "general", completed: false, prereqs: [] },
+      "fn2-0": { id: "fn2-0", code: "FIS122F", name: "Física Acústica", credits: 10, type: "normal", completed: false, prereqs: ["MAT1000"] },
+      "fn2-1": { id: "fn2-1", code: "BIO135F", name: "Fisiología", credits: 10, type: "normal", completed: false, prereqs: ["BIO141C"] },
+      "fn2-2": { id: "fn2-2", code: "MEF105A", name: "Anatomía de Cabeza y Cuello y Neuroanatomía", credits: 10, type: "normal", completed: false, prereqs: ["MEF102A"] },
+      "fn2-3": { id: "fn2-3", code: "LET012F", name: "Morfosintaxis del Español", credits: 10, type: "normal", completed: false, prereqs: ["LET011F"] },
+      "fn2-4": { id: "fn2-4", code: "OFG-S2", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn3-0": { id: "fn3-0", code: "MEF205A", name: "Bioestadística", credits: 5, type: "normal", completed: false, prereqs: ["MAT1000"] },
+      "fn3-1": { id: "fn3-1", code: "MEF201B", name: "Fisiopatología", credits: 10, type: "normal", completed: false, prereqs: ["BIO135F"] },
+      "fn3-2": { id: "fn3-2", code: "LET015F", name: "Semántica y Pragmática", credits: 5, type: "normal", completed: false, prereqs: ["LET012F"] },
+      "fn3-3": { id: "fn3-3", code: "LET013F", name: "Fonética y Fonología", credits: 10, type: "normal", completed: false, prereqs: ["LET012F"] },
+      "fn3-4": { id: "fn3-4", code: "FON206A", name: "Curso de Vida y Desarrollo Humano", credits: 10, type: "normal", completed: false, prereqs: ["FON101A"] },
+      "fn3-5": { id: "fn3-5", code: "TTF", name: "Formación Teológica", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn4-0": { id: "fn4-0", code: "FON208A", name: "Salud Pública y Comunitaria", credits: 5, type: "normal", completed: false, prereqs: ["MEF205A"] },
+      "fn4-1": { id: "fn4-1", code: "FON204A", name: "Evaluación Audiológica Convencional", credits: 10, type: "normal", completed: false, prereqs: ["FIS122F", "MEF105A", "MEF201B"] },
+      "fn4-2": { id: "fn4-2", code: "FON207A", name: "Sistema Nervioso en el Curso de Vida", credits: 10, type: "normal", completed: false, prereqs: ["MEF105A", "MEF201B"] },
+      "fn4-3": { id: "fn4-3", code: "FON203A", name: "Psicolingüística Evolutiva", credits: 5, type: "normal", completed: false, prereqs: ["LET015F", "LET013F", "FON206A"] },
+      "fn4-4": { id: "fn4-4", code: "FIL2001", name: "Filosofía ¿Para qué?", credits: 10, type: "normal", completed: false, prereqs: [] },
+      "fn4-5": { id: "fn4-5", code: "OFG-S4", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn5-0": { id: "fn5-0", code: "FON314A", name: "Promoción en Salud", credits: 5, type: "normal", completed: false, prereqs: ["FON208A"] },
+      "fn5-1": { id: "fn5-1", code: "FON301A", name: "Evaluación Audiológica Objetiva y Otoneurología", credits: 10, type: "normal", completed: false, prereqs: ["FON204A", "FON207A"] },
+      "fn5-2": { id: "fn5-2", code: "FON303A", name: "Eufonía", credits: 5, type: "normal", completed: false, prereqs: ["FON207A"] },
+      "fn5-3": { id: "fn5-3", code: "FON312A", name: "Fonoaudiología en Educación", credits: 10, type: "normal", completed: false, prereqs: ["FON203A"] },
+      "fn5-4": { id: "fn5-4", code: "FON315A", name: "Motricidad Orofacial", credits: 10, type: "normal", completed: false, prereqs: ["FON207A", "FON203A"] },
+      "fn5-5": { id: "fn5-5", code: "OFG-S5", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn6-0": { id: "fn6-0", code: "FON304A", name: "Evaluación de la Comunicación en Niñas, Niños y Adolescentes", credits: 10, type: "normal", completed: false, prereqs: ["VRA100C", "FON314A", "FON312A", "FON315A"] },
+      "fn6-1": { id: "fn6-1", code: "FON305A", name: "Intervención Auditiva", credits: 10, type: "normal", completed: false, prereqs: ["FON301A"] },
+      "fn6-2": { id: "fn6-2", code: "FON313A", name: "Evaluación y Diagnóstico Vocal", credits: 10, type: "normal", completed: false, prereqs: ["FON303A", "FON315A"] },
+      "fn6-3": { id: "fn6-3", code: "FON311A", name: "Bioética", credits: 5, type: "normal", completed: false, prereqs: [] },
+      "fn6-4": { id: "fn6-4", code: "FON310A", name: "Neuropsicología del Lenguaje", credits: 5, type: "normal", completed: false, prereqs: ["FON207A"] },
+      "fn6-5": { id: "fn6-5", code: "OFG-S6", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn7-0": { id: "fn7-0", code: "FON406A", name: "Intervención de la Comunicación en Niñas, Niños y Adolescentes", credits: 10, type: "normal", completed: false, prereqs: ["FON304A"] },
+      "fn7-1": { id: "fn7-1", code: "FON403A", name: "Evaluación de la Comunicación en Adultos", credits: 10, type: "normal", completed: false, prereqs: ["FON304A", "FON310A"] },
+      "fn7-2": { id: "fn7-2", code: "FON404A", name: "Intervención Vocal", credits: 10, type: "normal", completed: false, prereqs: ["FON313A"] },
+      "fn7-3": { id: "fn7-3", code: "FON413A", name: "Fundamentos de Investigación y Formulación de Proyectos", credits: 5, type: "normal", completed: false, prereqs: ["FON304A", "FON305A", "FON311A"] },
+      "fn7-4": { id: "fn7-4", code: "FON414X", name: "Optativo", credits: 5, type: "general", completed: false, prereqs: [] },
+      "fn7-5": { id: "fn7-5", code: "OFG-S7", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn8-0": { id: "fn8-0", code: "MEF401A", name: "Gestión en Organizaciones de Salud", credits: 5, type: "normal", completed: false, prereqs: ["FON314A"] },
+      "fn8-1": { id: "fn8-1", code: "FON407A", name: "Intervención Fonoaudiológica en Adultos", credits: 10, type: "normal", completed: false, prereqs: ["FON403A"] },
+      "fn8-2": { id: "fn8-2", code: "FON402A", name: "Alteraciones de la Deglución y Alimentación en el Curso de Vida", credits: 10, type: "normal", completed: false, prereqs: ["FON403A", "FON404A"] },
+      "fn8-3": { id: "fn8-3", code: "FON405A", name: "Investigación Fonoaudiológica Aplicada", credits: 10, type: "normal", completed: false, prereqs: ["FON413A"] },
+      "fn8-4": { id: "fn8-4", code: "FON415X", name: "Optativo", credits: 5, type: "general", completed: false, prereqs: [] },
+      "fn8-5": { id: "fn8-5", code: "OFG-S8", name: "Formación General", credits: 10, type: "general", completed: false, prereqs: [] },
+      "fn9-0": { id: "fn9-0", code: "FON501A", name: "Internado en Educación", credits: 20, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" },
+      "fn9-1": { id: "fn9-1", code: "FON502A", name: "Internado Clínico Adulto", credits: 20, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" },
+      "fn9-2": { id: "fn9-2", code: "FON503A", name: "Internado Clínico Infanto-Juvenil", credits: 20, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" },
+      "fn10-0": { id: "fn10-0", code: "FON506A", name: "Internado en Audiología", credits: 20, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" },
+      "fn10-1": { id: "fn10-1", code: "FON504A", name: "Internado en Voz", credits: 20, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" },
+      "fn10-2": { id: "fn10-2", code: "FON507A", name: "Internado Electivo", credits: 15, type: "normal", completed: false, prereqs: [], requiredYear: 4, requiredYearLabel: "Licenciatura" }
+    },
+    semesters: [
+      { id: "sem-1", title: "Semestre 1", courseIds: ["fn1-0", "fn1-1", "fn1-2", "fn1-3", "fn1-4", "fn1-5", "fn1-6", "fn1-7", "fn1-8"] },
+      { id: "sem-2", title: "Semestre 2", courseIds: ["fn2-0", "fn2-1", "fn2-2", "fn2-3", "fn2-4"] },
+      { id: "sem-3", title: "Semestre 3", courseIds: ["fn3-0", "fn3-1", "fn3-2", "fn3-3", "fn3-4", "fn3-5"] },
+      { id: "sem-4", title: "Semestre 4", courseIds: ["fn4-0", "fn4-1", "fn4-2", "fn4-3", "fn4-4", "fn4-5"] },
+      { id: "sem-5", title: "Semestre 5", courseIds: ["fn5-0", "fn5-1", "fn5-2", "fn5-3", "fn5-4", "fn5-5"] },
+      { id: "sem-6", title: "Semestre 6", courseIds: ["fn6-0", "fn6-1", "fn6-2", "fn6-3", "fn6-4", "fn6-5"] },
+      { id: "sem-7", title: "Semestre 7", courseIds: ["fn7-0", "fn7-1", "fn7-2", "fn7-3", "fn7-4", "fn7-5"] },
+      { id: "sem-8", title: "Semestre 8", courseIds: ["fn8-0", "fn8-1", "fn8-2", "fn8-3", "fn8-4", "fn8-5"] },
+      { id: "sem-9", title: "Semestre 9", courseIds: ["fn9-0", "fn9-1", "fn9-2"] },
+      { id: "sem-10", title: "Semestre 10", courseIds: ["fn10-0", "fn10-1", "fn10-2"] }
     ],
     semesterOrder: ["sem-1", "sem-2", "sem-3", "sem-4", "sem-5", "sem-6", "sem-7", "sem-8", "sem-9", "sem-10"]
   }
@@ -1044,14 +1122,14 @@ function openLineRoulette(courseId) {
   if (course.requiredYear) {
     const yr = getRequiredYearStatus(course.requiredYear);
     satellites.push({
-      code: course.requiredYear === 1 ? "Año 1" : `Año 1–${course.requiredYear}`,
+      code: course.requiredYearLabel || (course.requiredYear === 1 ? "Año 1" : `Año 1–${course.requiredYear}`),
       name: yr.satisfied
         ? "Todos los ramos aprobados"
         : `Faltan ${yr.pendingCourses.length} de ${yr.total} ramos`,
       semLabel: course.requiredYear === 1 ? "S1–S2" : `S1–S${course.requiredYear * 2}`,
       kind: "year",
       done: yr.satisfied,
-      tag: yr.satisfied ? "Completo ✓" : "Año previo"
+      tag: yr.satisfied ? "Completo ✓" : (course.requiredYearLabel ? "Grado previo" : "Año previo")
     });
   }
 
@@ -1221,9 +1299,13 @@ function drawDependencyLines(courseId, animate = false) {
   let yearSummary = "";
   if (course.requiredYear) {
     const yr = getRequiredYearStatus(course.requiredYear);
-    yearSummary = yr.satisfied
-      ? `Año ${course.requiredYear} completo ✓`
-      : `Faltan ${yr.pendingCourses.length}/${yr.total} ramos hasta Año ${course.requiredYear}`;
+    yearSummary = course.requiredYearLabel
+      ? (yr.satisfied
+        ? `${course.requiredYearLabel} completa ✓`
+        : `Faltan ${yr.pendingCourses.length}/${yr.total} ramos para ${course.requiredYearLabel}`)
+      : (yr.satisfied
+        ? `Año ${course.requiredYear} completo ✓`
+        : `Faltan ${yr.pendingCourses.length}/${yr.total} ramos hasta Año ${course.requiredYear}`);
     // Highlight all pending courses from required years and connect lines to visible ones
     yr.pendingCourses.forEach((pendingCourse) => {
       if (pendingCourse.id === courseId || addedTargetIds.has(pendingCourse.id)) return;
@@ -2330,7 +2412,9 @@ function prereqText(course) {
   const parts = [];
   if (course.requiredYear) {
     const yr = getRequiredYearStatus(course.requiredYear);
-    const label = course.requiredYear === 1 ? "Año 1 completo" : `Hasta Año ${course.requiredYear} completo`;
+    const label = course.requiredYearLabel
+      ? `${course.requiredYearLabel} (S1–S${course.requiredYear * 2})`
+      : (course.requiredYear === 1 ? "Año 1 completo" : `Hasta Año ${course.requiredYear} completo`);
     parts.push(yr.satisfied ? `${label} ✓` : `${label} (${yr.done}/${yr.total})`);
   }
   if (course.prereqs?.length) {
@@ -2348,7 +2432,7 @@ function reqPreviewText(course) {
   const parts = [];
   if (course.requiredYear) {
     const yr = getRequiredYearStatus(course.requiredYear);
-    const lbl = course.requiredYear === 1 ? "Año 1 completo" : `Hasta Año ${course.requiredYear}`;
+    const lbl = course.requiredYearLabel || (course.requiredYear === 1 ? "Año 1 completo" : `Hasta Año ${course.requiredYear}`);
     parts.push(yr.satisfied ? `${lbl} ✓` : `${lbl} (${yr.done}/${yr.total})`);
   }
   if (course.prereqs?.length) {
